@@ -1,0 +1,18 @@
+# RAMMP's settings for nvblox_node, over nvblox_examples_bringup's nvblox_base.yaml (run_nvblox loads both,
+# this second). sheppy's params file comes after both, so anything in the alternative's params: wins.
+/**:
+  ros__parameters:
+    # 5 cm: what the kitchen tests ran at. 2 cm works too on the Orin with decay off (see README.md).
+    voxel_size: 0.05
+    # The chair has no lidar; the scene camera is the only input (camera_0).
+    use_lidar: false
+    num_cameras: 1
+    # Off: nvblox's default (5 Hz) forgets everything out of view within ~15 s, so the map only ever
+    # shows what the camera sees now. With it off, the map keeps what the chair has seen; a moved object
+    # is corrected when the camera looks at it again. To be tuned on more bags.
+    decay_tsdf_rate_hz: 0.0
+    # Blocks further than this from base_link are dropped (once a second). < 0: never.
+    map_clearing_radius_m: 7.0
+    map_clearing_frame_id: base_link
+    esdf_slice_bounds_visualization_attachment_frame_id: base_link
+    workspace_height_bounds_visualization_attachment_frame_id: base_link
