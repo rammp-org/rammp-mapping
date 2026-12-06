@@ -10,12 +10,14 @@ for name in (
     "rclpy",
     "rclpy.executors",
     "rclpy.node",
+    "rclpy.qos",
     "sensor_msgs",
     "sensor_msgs.msg",
 ):
     sys.modules.setdefault(name, types.ModuleType(name))
 sys.modules["rclpy.executors"].ExternalShutdownException = Exception
 sys.modules["rclpy.node"].Node = object
+sys.modules["rclpy.qos"].qos_profile_sensor_data = None
 sys.modules["sensor_msgs.msg"].Image = object
 
 from rammp_nvblox.color_relay import bgr8_to_rgb8  # noqa: E402
