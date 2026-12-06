@@ -1,0 +1,12 @@
+# hadolint configuration.
+#
+# DL3008 (pin apt versions): ignored deliberately, as in rammp-perception. The
+# base is rammp-cuda, itself built on a moving ROS base; pinning every apt
+# version underneath it gives the appearance of reproducibility without the
+# substance. The pins that matter are the rammp-cuda tag in FROM and nvblox's
+# own version, which the Dockerfile does pin.
+# SC1091 (cannot follow a sourced file): the Dockerfiles source ROS setup scripts that exist only inside
+# the base image, which hadolint never sees.
+ignored:
+  - DL3008
+  - SC1091
