@@ -54,8 +54,10 @@ def validate(fragment):
             if not isinstance(topic, str) or not topic.startswith("/"):
                 errors.append(f"'{key}' entry {topic!r} must be an absolute topic name")
             elif not TOPIC.fullmatch(topic):
-                errors.append(f"'{key}' entry {topic!r} is not a valid ROS topic name: tokens of letters, digits "
-                              f"and underscores, not starting with a digit, separated by single '/'")
+                errors.append(
+                    f"'{key}' entry {topic!r} is not a valid ROS topic name: tokens of letters, digits "
+                    f"and underscores, not starting with a digit, separated by single '/'"
+                )
 
     return errors
 
