@@ -7,11 +7,16 @@ The fragment is sheppy's `alternative` schema plus RAMMP's `implements` and
 topic name or a missing image would otherwise travel all the way to the robot.
 """
 
+import re
 import sys
 
 import yaml
 
 TIERS = ("experimental", "integrated", "supported", "demo-ready")
+
+# A fully qualified ROS 2 topic name (rmw's validate_full_topic_name): "/" then tokens of letters, digits and
+# underscores separated by single "/", none starting with a digit, and no "/" at the end.
+TOPIC = re.compile(r"(/[A-Za-z_][A-Za-z0-9_]*)+")
 
 
 def validate(fragment):
@@ -48,6 +53,9 @@ def validate(fragment):
         for topic in topics:
             if not isinstance(topic, str) or not topic.startswith("/"):
                 errors.append(f"'{key}' entry {topic!r} must be an absolute topic name")
+            elif not TOPIC.fullmatch(topic):
+                errors.append(f"'{key}' entry {topic!r} is not a valid ROS topic name: tokens of letters, digits "
+                              f"and underscores, not starting with a digit, separated by single '/'")
 
     return errors
 

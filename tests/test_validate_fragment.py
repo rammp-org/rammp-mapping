@@ -70,6 +70,20 @@ def test_relative_topic_names_are_reported():
     assert any("absolute topic name" in error for error in errors)
 
 
+@pytest.mark.parametrize("topic", ["/", "/bad topic", "/a//b", "/a/", "/1st", "/a-b"])
+def test_malformed_topic_names_are_reported(topic):
+    fragment = minimal()
+    fragment["subscribes"] = [topic]
+    assert any("not a valid ROS topic name" in error for error in validate(fragment))
+
+
+@pytest.mark.parametrize("topic", ["/nvblox_node/mesh", "/scene_camera/color/image_raw", "/_private/x1"])
+def test_well_formed_topic_names_pass(topic):
+    fragment = minimal()
+    fragment["publishes"] = [topic]
+    assert validate(fragment) == []
+
+
 def test_topics_must_be_a_list():
     fragment = minimal()
     fragment["subscribes"] = "/camera/color/image_raw"
