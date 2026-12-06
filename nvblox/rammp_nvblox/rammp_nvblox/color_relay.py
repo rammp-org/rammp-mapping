@@ -15,6 +15,7 @@ import numpy as np
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image
 
 
@@ -35,7 +36,11 @@ class ColorRelay(Node):
             "color_out", "/scene_camera/color/image_rgb"
         ).value
         self._pub = self.create_publisher(Image, color_out, 10)
-        self.create_subscription(Image, color_in, self._on_image, 10)
+        # Best effort in: it matches a camera or bag publishing either best effort or reliable (a reliable
+        # subscriber would get nothing from a best-effort camera). Reliable out, for nvblox's subscriber.
+        self.create_subscription(
+            Image, color_in, self._on_image, qos_profile_sensor_data
+        )
         self._converted = False
         self.get_logger().info(f"{color_in} -> {color_out} (bgr8 as rgb8)")
 
