@@ -1,0 +1,58 @@
+# nvblox on the scene camera: a TSDF map of what the chair has seen, published as a mesh (/nvblox_node/mesh)
+# and a 2D ESDF slice. rammp-UI-bridge's map_stream_node sends the mesh to the UI. On the Orin with the 5 Dec
+# kitchen bag (5 cm, decay off): nvblox_node ~30% of a core and 0.6-0.8 GB, color_relay ~20-25% of a core,
+# GPU shared with the UI with no measurable change in its load.
+# Needs the scene camera's depth registered to colour, and TF from global_frame (odom) to the camera.
+id: mapper_nvblox
+implements: mapper
+tier: experimental
+kind: docker
+container:
+  image: ghcr.io/rammp-org/rammp-mapping/nvblox:main   # pin a release tag in a deployment
+  runtime: nvidia
+  network_mode: host
+  ipc: host
+  user: "1000:1000"
+  volumes:
+    # VPI is a JetPack library nvblox_node links to; the image does not carry it.
+    - /opt/nvidia/vpi3:/opt/nvidia/vpi3:ro
+  environment:
+    ROS_DOMAIN_ID: "0"
+    HOME: /tmp
+  # nvblox reads camera_0/{depth,color}/{image,camera_info}; these point them at the scene camera. Colour goes
+  # through color_relay (bgr8 -> rgb8), started by the image's entrypoint beside nvblox_node.
+  command:
+    - --ros-args
+    - -r
+    - /camera_0/depth/image:=/scene_camera/depth/image_rect_raw
+    - -r
+    - /camera_0/depth/camera_info:=/scene_camera/depth/camera_info
+    - -r
+    - /camera_0/color/image:=/scene_camera/color/image_rgb
+    - -r
+    - /camera_0/color/camera_info:=/scene_camera/color/camera_info
+params:
+  # color_relay
+  color_in: /scene_camera/color/image_raw
+  color_out: /scene_camera/color/image_rgb
+  # nvblox_node (the rest: nvblox_examples_bringup's nvblox_base.yaml, then config/nvblox.yaml)
+  global_frame: odom
+  voxel_size: 0.05
+  # 0: keep what is out of view (README.md). nvblox's own default, 5 Hz, forgets it within ~15 s.
+  decay_tsdf_rate_hz: 0.0
+  # Blocks further than this from base_link are dropped; < 0 keeps everything.
+  map_clearing_radius_m: 7.0
+  update_mesh_rate_hz: 5.0
+  esdf_mode: "2d"
+publishes:
+  - /nvblox_node/mesh
+  - /nvblox_node/static_esdf_pointcloud
+  - /nvblox_node/static_map_slice
+  - /scene_camera/color/image_rgb
+subscribes:
+  - /scene_camera/depth/image_rect_raw
+  - /scene_camera/depth/camera_info
+  - /scene_camera/color/image_raw
+  - /scene_camera/color/camera_info
+  - /tf
+  - /tf_static
