@@ -18,6 +18,9 @@ TIERS = ("experimental", "integrated", "supported", "demo-ready")
 # underscores separated by single "/", none starting with a digit, and no "/" at the end.
 TOPIC = re.compile(r"(/[A-Za-z_][A-Za-z0-9_]*)+")
 
+# A name sheppy's loader takes for an alternative's id (sheppy/manifest/loader.py, _check_name).
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
+
 
 def validate(fragment):
     """Return a list of human-readable problems. Empty means valid."""
@@ -28,6 +31,11 @@ def validate(fragment):
 
     if not isinstance(fragment.get("id"), str) or not fragment.get("id"):
         errors.append("'id' is required and must be a non-empty string")
+    elif not NAME.fullmatch(fragment["id"]):
+        errors.append(
+            f"'id' {fragment['id']!r} is not a name sheppy takes: a letter or digit, then letters, digits, "
+            f"'_', '.' or '-'"
+        )
 
     if fragment.get("kind") != "docker":
         errors.append("'kind' must be 'docker'")

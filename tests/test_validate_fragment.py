@@ -45,6 +45,22 @@ def test_missing_id_is_reported():
     assert any("'id'" in error for error in validate(fragment))
 
 
+@pytest.mark.parametrize(
+    "bad", ["mapper/nvblox", "mapper nvblox", "-mapper", "_mapper"]
+)
+def test_ids_sheppy_rejects_are_reported(bad):
+    fragment = minimal()
+    fragment["id"] = bad
+    assert any("not a name sheppy takes" in error for error in validate(fragment))
+
+
+@pytest.mark.parametrize("good", ["mapper_nvblox", "mapper-nvblox.v2", "3d_mapper"])
+def test_ids_sheppy_takes_pass(good):
+    fragment = minimal()
+    fragment["id"] = good
+    assert validate(fragment) == []
+
+
 def test_kind_must_be_docker():
     fragment = minimal()
     fragment["kind"] = "executable"
