@@ -20,11 +20,18 @@ RELAY=$!
 /opt/ros/humble/lib/nvblox_ros/nvblox_node --ros-args --params-file "$BASE" --params-file "$OURS" "$@" &
 NODE=$!
 
-# SIGTERM, not SIGINT: background jobs start with SIGINT ignored, so a relay still starting up (before rclpy
-# installs its handlers) would never see an INT, and the wait below would hang. Both nodes shut down cleanly
-# on TERM once ROS is up, and die of it before.
+# The relay gets SIGTERM: background jobs start with SIGINT ignored, so a relay still starting up (before rclpy
+# installs its handlers) would never see an INT, and the wait would hang. rclpy shuts down cleanly on TERM, and
+# dies of it before. nvblox_node gets SIGINT first: its glog prints a crash-like stack trace on TERM though it
+# exits cleanly. If it has not gone in 8 s (an INT it ignored, still starting up), TERM.
 stop() {
-  kill -TERM "$RELAY" "$NODE" 2>/dev/null
+  kill -TERM "$RELAY" 2>/dev/null
+  kill -INT "$NODE" 2>/dev/null
+  for _ in $(seq 80); do
+    kill -0 "$NODE" 2>/dev/null || break
+    sleep 0.1
+  done
+  kill -TERM "$NODE" 2>/dev/null
   wait "$RELAY" "$NODE"
 }
 trap 'stop; exit 0' TERM INT
